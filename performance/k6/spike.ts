@@ -1,4 +1,5 @@
 import type { Options } from 'k6/options';
+import { REQUEST_NAMES } from './lib/data.ts';
 
 export { setup, default } from './scenarios/main.ts';
 
@@ -31,6 +32,6 @@ export const options: Options = {
     checks: [`rate>${MIN_CHECKS_RATE}`],
     http_req_duration: [`p(95)<${MAX_P95_MS}`],
     // Also makes the summary show p(95) of the login separately
-    'http_req_duration{name:GET /login/:user/:pass}': [`p(95)<${MAX_P95_MS}`],
+    [`http_req_duration{name:${REQUEST_NAMES.login}}`]: [`p(95)<${MAX_P95_MS}`],
   },
 };

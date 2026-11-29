@@ -111,7 +111,7 @@ npm run docker:perf:spike    # spike: 2 VUs, jump to 50, back to 2, ~2 min
 
 | Profile | What it checks                               | Thresholds                                                                       |
 | ------- | -------------------------------------------- | -------------------------------------------------------------------------------- |
-| smoke   | the scripts and the app work                 | no failed requests or checks, `p(95)` < 1000 ms overall and per request          |
+| smoke   | the scripts and the app work                 | no failed requests or checks, `p(95)` < 3000 ms overall and per request          |
 | load    | the app stays healthy under everyday traffic | failed requests < 1%, checks > 99% (both abort the run early), `p(95)` < 1000 ms |
 | stress  | where the app starts to slow down or fail    | soft: failed requests < 5%, checks > 95%, `p(95)` < 3000 ms, never aborts        |
 | spike   | the app survives a sudden burst and recovers | same soft limits as stress, never aborts                                         |
