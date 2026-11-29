@@ -158,7 +158,7 @@ The ones in `.env.example` are `ENV` and the three `QASE_*` below; the others ar
 
 ## Performance tests (k6)
 
-- Run only in Docker (image `grafana/k6`, pinned by digest in `docker-compose.yml`, no k6 on the host) and only against the local ParaBank: `npm run docker:perf` runs `smoke.ts` in Compose profile `perf`, then `docker:down`; `docker:perf:load`, `docker:perf:stress` and `docker:perf:spike` run the other profiles the same way (`docker compose run`). Run them manually only: not in CI, never against the demo. Another script: `docker compose --profile perf run --rm k6 run <script>.ts` (set `-e K6_WEB_DASHBOARD_EXPORT=/reports/<name>.html` to keep its report apart). Any k6 failure (threshold breach: k6 exit 99) gives exit code 1.
+- Run only in Docker (image `grafana/k6`, pinned by digest in `docker-compose.yml`, no k6 on the host) and only against the local ParaBank: `npm run docker:perf` runs `smoke.ts` in Compose profile `perf`, then `docker:down`; `docker:perf:load`, `docker:perf:stress` and `docker:perf:spike` run the other profiles the same way (`docker compose run`). The smoke runs in CI on every PR (see [CI](#ci)); load, stress and spike run only manually (locally or by `workflow_dispatch`); never against the demo. Another script: `docker compose --profile perf run --rm k6 run <script>.ts` (set `-e K6_WEB_DASHBOARD_EXPORT=/reports/<name>.html` to keep its report apart). Any k6 failure (threshold breach: k6 exit 99) gives exit code 1.
 - `lib/config.ts` throws if `BASE_URL` points to the public demo (`parabank.parasoft.com`). Never `ENV=demo`, never the dangerous methods (docs/parabank-api.md, section 7), never the demo customer `john`.
 - No imports from `src/`: k6 runs scripts in its own JavaScript runtime, not Node, so `src/` code (dotenv, faker, Playwright) cannot load there. k6 strips TypeScript types without checking them; imports are relative with the `.ts` extension (k6 requires it; there is no `@src` alias). `npm run typecheck` checks them with `performance/k6/tsconfig.json`; ESLint uses the same tsconfig, without Playwright rules.
 - Same data rules as the specs: static values in `lib/data.ts`, none in scenario files; usernames are unique (`perf_` prefix).
@@ -185,9 +185,10 @@ GitHub Actions — `.github/workflows/playwright-tests.yml` runs on push/PR to `
 
 - `checks`: `npm ci` → lint → typecheck → format:check.
 - `ui` (named “Tests”): `npm run docker:test` (same as locally; runs all projects, the `api` project included) → upload `playwright-report/` and `test-results/` as an artifact (always).
-- k6 performance tests are not run in CI yet.
 
 Qase mode in `ui`: `QASE_MODE=testops` only when repo variable `QASE_MODE` is `testops` **and** variable `QASE_TESTOPS_PROJECT` and secret `QASE_TESTOPS_API_TOKEN` are both set; otherwise `off`.
+
+`.github/workflows/performance-tests.yml` (“Performance Tests”), separate from the Playwright workflow: one job `k6` (no `npm ci`: the npm scripts need only npm and Docker) runs `npm run docker:perf` (smoke) on every PR to `main`; `workflow_dispatch` has a choice input `profile` (`smoke`, `load`, `stress`, `spike`) that runs `docker:perf` or `docker:perf:<profile>`. In CI, load, stress and spike run only that way. It uploads `performance/reports/` as the artifact `k6-report-<profile>` (always). The job is not a required check for merge: the known ParaBank registration flake (see [Known issues](#known-issues)) can fail a smoke run, and k6 has no retries; rerun the job instead.
 
 ## Qase and Claude Code tooling
 

@@ -4,7 +4,7 @@
 
 UI and API test automation for [ParaBank](https://parabank.parasoft.com/) with Playwright + TypeScript:
 runs against a local ParaBank in Docker, in GitHub Actions, and reports to Qase TestOps.
-A k6 performance smoke test runs against the local Docker ParaBank only.
+A k6 performance smoke test runs against the local Docker ParaBank only, locally and on every pull request.
 
 ## What is covered
 
@@ -123,8 +123,9 @@ npm run docker:perf:spike    # spike: 2 VUs, jump to 50, back to 2, ~2 min
 - HTML reports are written to `performance/reports/` (git-ignored): `k6-report.html` for smoke, `k6-<profile>.html`
   for the others.
 - The numbers are starting values. ParaBank and k6 share one machine, so the results are only for comparing runs.
-- Run them manually only, against the local Docker ParaBank, never with `ENV=demo`: `performance/k6/lib/config.ts`
-  refuses the public demo URL. CI does not run the performance tests.
+- They run only against the local Docker ParaBank, never with `ENV=demo`: `performance/k6/lib/config.ts` refuses the
+  public demo URL. CI runs the smoke on every pull request; load, stress and spike run locally or manually in CI (see
+  [CI](#ci)).
 
 Rules for the k6 code: [`CLAUDE.md`](CLAUDE.md#performance-tests-k6).
 
@@ -137,7 +138,13 @@ and manually from the Actions tab, with two parallel jobs:
 - **Tests** — `npm run docker:test`, the same command as locally (all projects, API tests included). The HTML report and
   test results are uploaded as the `playwright-report` artifact even when tests fail.
 
-The k6 performance tests are not run in CI yet. A new push to the same branch cancels the run still in progress. The workflow has read-only repository permissions.
+[`.github/workflows/performance-tests.yml`](.github/workflows/performance-tests.yml) runs the k6 smoke
+(`npm run docker:perf`) on every pull request to `main`. Load, stress and spike run only manually: Actions tab →
+Performance Tests → Run workflow, choose `profile`. The HTML report is uploaded as the `k6-report-<profile>`
+artifact even when the run fails. This job is not required for merge: the known ParaBank registration flake can fail a
+smoke run (k6 has no retries), so rerun it before treating a red result as a regression.
+
+In both workflows a new push to the same branch cancels the run still in progress, and they have read-only repository permissions.
 
 Optional configuration (Settings → Secrets and variables → Actions):
 
