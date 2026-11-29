@@ -1,0 +1,51 @@
+name: Performance Tests
+
+# k6 against the local ParaBank in Compose (never the public demo). Smoke on every PR to main;
+# load, stress and spike only manually. Not a required check: the known ParaBank registration flake
+# can fail a smoke run that would pass on a rerun.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: k6 profile to run
+        type: choice
+        options: [smoke, load, stress, spike]
+        default: smoke
+
+# A newer push to the same branch/PR cancels the run still in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  k6:
+    name: k6 (${{ inputs.profile || 'smoke' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Empty on pull_request, so PRs always run the smoke
+      PROFILE: ${{ inputs.profile || 'smoke' }}
+    steps:
+      - uses: actions/checkout@v7
+      # The k6 container runs as a non-root user and writes its HTML report into this mounted folder
+      - name: Prepare report folder
+        run: mkdir -p performance/reports && chmod a+w performance/reports
+      # Same npm scripts as locally (they need only npm, no node_modules): start ParaBank, run k6, clean up
+      - name: Run k6 ${{ env.PROFILE }}
+        run: |
+          if [ "$PROFILE" = smoke ]; then
+            npm run docker:perf
+          else
+            npm run "docker:perf:$PROFILE"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: k6-report-${{ env.PROFILE }}
+          path: performance/reports/
+          retention-days: 30

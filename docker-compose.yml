@@ -76,7 +76,8 @@ services:
       BASE_URL: http://parabank:8080/parabank
       # Built-in web dashboard: no server (port -1, so k6 exits), only the exported HTML report.
       # k6 writes the report only when the run gives at least 2 snapshots (one per period); a smoke
-      # run lasts ~1 s (see sleep in smoke.ts), so the default 10s period would skip it.
+      # run lasts ~1 s (THINK_TIME_S in performance/k6/lib/data.ts), so the default 10s period
+      # would skip it.
       K6_WEB_DASHBOARD: 'true'
       K6_WEB_DASHBOARD_PORT: '-1'
       K6_WEB_DASHBOARD_PERIOD: 100ms
