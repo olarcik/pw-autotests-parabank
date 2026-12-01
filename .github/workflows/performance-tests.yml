@@ -1,9 +1,11 @@
 name: Performance Tests
 
-# k6 against the local ParaBank in Compose (never the public demo). Smoke on every PR to main;
-# load, stress and spike only manually. Not a required check: the known ParaBank registration flake
-# can fail a smoke run that would pass on a rerun.
+# k6 against the local ParaBank in Compose (never the public demo). Smoke on every PR to main and every
+# push to main (its report is published to GitHub Pages by pages.yml); load, stress and spike only manually.
+# Not a required check: the known ParaBank registration flake can fail a smoke run that would pass on a rerun.
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -28,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      # Empty on pull_request, so PRs always run the smoke
+      # Empty on push and pull_request, so they always run the smoke
       PROFILE: ${{ inputs.profile || 'smoke' }}
     steps:
       - uses: actions/checkout@v7
@@ -51,7 +53,7 @@ jobs:
           name: k6-report-${{ env.PROFILE }}
           path: performance/reports/
           retention-days: 30
-      # Profile, result of the k6 step (a threshold breach fails it) and the artifact link
+      # Profile, result of the k6 step (a threshold breach fails it), the artifact link and (main only) GitHub Pages
       - name: Job summary
         if: always()
         shell: bash
@@ -66,5 +68,8 @@ jobs:
             echo "- Result: $OUTCOME"
             if [ -n "$ARTIFACT_URL" ]; then
               echo "- HTML report: [k6-report-$PROFILE artifact]($ARTIFACT_URL)"
+            fi
+            if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ]; then
+              echo "- GitHub Pages: [k6 smoke report](https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/k6/) (published by the Publish Reports workflow)"
             fi
           } >> "$GITHUB_STEP_SUMMARY"

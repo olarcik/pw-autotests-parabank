@@ -64,7 +64,7 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 30
-      # Counts per project from the JSON reporter, links to the artifact, Qase and (main only) GitHub Pages.
+      # Counts per project from the JSON reporter, links to the artifact, Qase and (pushes to main) GitHub Pages.
       - name: Job summary
         if: always()
         shell: bash
@@ -105,5 +105,8 @@ jobs:
               fi
             else
               echo "- Qase: off"
+            fi
+            if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ]; then
+              echo "- GitHub Pages: [Playwright report](https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/playwright/) (published by the Publish Reports workflow)"
             fi
           } >> "$GITHUB_STEP_SUMMARY"

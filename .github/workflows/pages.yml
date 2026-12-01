@@ -1,0 +1,97 @@
+name: Publish Reports
+
+# Publishes the latest HTML reports of main to GitHub Pages: the Playwright report (/playwright/) and
+# the k6 smoke report (/k6/). Runs after a push run of either test workflow on main; PRs and manual runs
+# never publish, because the site is public. deploy-pages replaces the whole site on every deploy, so
+# each run builds it from the latest completed push runs of both workflows on main.
+# One-time setup: Settings → Pages → Build and deployment → Source: GitHub Actions.
+on:
+  workflow_run:
+    workflows: [Playwright Tests, Performance Tests]
+    types: [completed]
+    branches: [main]
+
+# Deploys run one at a time; a queued one is not cancelled, so the newest reports always end up live.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read # find the runs and download their artifacts
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Find the latest runs on main
+        id: runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          latest() {
+            gh run list --workflow "$1" --branch main --event push --status completed --limit 1 \
+              --json databaseId --jq '.[0].databaseId // empty'
+          }
+          echo "playwright=$(latest playwright-tests.yml)" >> "$GITHUB_OUTPUT"
+          echo "k6=$(latest performance-tests.yml)" >> "$GITHUB_OUTPUT"
+      # A missing artifact (cancelled run, expired after 30 days) only leaves that report out of the site.
+      - uses: actions/download-artifact@v8
+        if: steps.runs.outputs.playwright != ''
+        continue-on-error: true
+        with:
+          name: playwright-report
+          path: download/playwright
+          run-id: ${{ steps.runs.outputs.playwright }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v8
+        if: steps.runs.outputs.k6 != ''
+        continue-on-error: true
+        with:
+          name: k6-report-smoke
+          path: download/k6
+          run-id: ${{ steps.runs.outputs.k6 }}
+          github-token: ${{ github.token }}
+      - name: Build the site
+        env:
+          PLAYWRIGHT_RUN: ${{ steps.runs.outputs.playwright }}
+          K6_RUN: ${{ steps.runs.outputs.k6 }}
+        run: |
+          runs="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs"
+          links=""
+          mkdir -p site
+          if [ -f download/playwright/playwright-report/index.html ]; then
+            cp -r download/playwright/playwright-report site/playwright
+            links+="<li><a href=\"playwright/\">Playwright report</a> (UI and API tests), <a href=\"$runs/$PLAYWRIGHT_RUN\">run</a></li>"
+          fi
+          if [ -f download/k6/k6-report.html ]; then
+            mkdir -p site/k6
+            cp download/k6/k6-report.html site/k6/index.html
+            links+="<li><a href=\"k6/\">k6 smoke report</a>, <a href=\"$runs/$K6_RUN\">run</a></li>"
+          fi
+          cat > site/index.html <<EOF
+          <!doctype html>
+          <html lang="en">
+          <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ParaBank test reports</title></head>
+          <body>
+          <h1>ParaBank test reports</h1>
+          <p>Latest reports of the main branch, updated $(date -u '+%Y-%m-%d %H:%M UTC').</p>
+          <ul>${links:-<li>No reports yet.</li>}</ul>
+          </body>
+          </html>
+          EOF
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - uses: actions/deploy-pages@v5
+        id: deploy
