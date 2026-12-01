@@ -4,7 +4,8 @@
 
 UI and API test automation for [ParaBank](https://parabank.parasoft.com/) with Playwright + TypeScript:
 runs against a local ParaBank in Docker, in GitHub Actions, and reports to Qase TestOps.
-A k6 performance smoke test runs against the local Docker ParaBank only, locally and on every pull request.
+A k6 performance smoke test runs against the local Docker ParaBank only, locally, on every pull request
+and on every push to `main`.
 
 ## What is covered
 
@@ -124,8 +125,8 @@ npm run docker:perf:spike    # spike: 2 VUs, jump to 50, back to 2, ~2 min
   for the others.
 - The numbers are starting values. ParaBank and k6 share one machine, so the results are only for comparing runs.
 - They run only against the local Docker ParaBank, never with `ENV=demo`: `performance/k6/lib/config.ts` refuses the
-  public demo URL. CI runs the smoke on every pull request; load, stress and spike run locally or manually in CI (see
-  [CI](#ci)).
+  public demo URL. CI runs the smoke on every pull request and push to `main`; load, stress and spike run locally or
+  manually in CI (see [CI](#ci)).
 
 Rules for the k6 code: [`CLAUDE.md`](CLAUDE.md#performance-tests-k6).
 
@@ -136,15 +137,24 @@ and manually from the Actions tab, with two parallel jobs:
 
 - **Lint, type check and format check** — `npm ci`, `npm run lint`, `npm run typecheck`, `npm run format:check`.
 - **Tests** — `npm run docker:test`, the same command as locally (all projects, API tests included). The HTML report and
-  test results are uploaded as the `playwright-report` artifact even when tests fail.
+  test results are uploaded as the `playwright-report` artifact even when tests fail. The job summary shows
+  passed/failed/flaky/skipped per project (from `test-results/results.json`), the artifact link and the Qase run link
+  when Qase is on.
 
 [`.github/workflows/performance-tests.yml`](.github/workflows/performance-tests.yml) runs the k6 smoke
-(`npm run docker:perf`) on every pull request to `main`. Load, stress and spike run only manually: Actions tab →
-Performance Tests → Run workflow, choose `profile`. The HTML report is uploaded as the `k6-report-<profile>`
-artifact even when the run fails. This job is not required for merge: the known ParaBank registration flake can fail a
-smoke run (k6 has no retries), so rerun it before treating a red result as a regression.
+(`npm run docker:perf`) on every pull request to `main` and every push to `main`. Load, stress and spike run only manually:
+Actions tab → Performance Tests → Run workflow, choose `profile`. The HTML report is uploaded as the
+`k6-report-<profile>` artifact even when the run fails; the job summary shows the profile, the result and the artifact
+link. This job is not required for merge: the known ParaBank registration flake can fail a smoke run (k6 has no
+retries), so rerun it before treating a red result as a regression.
 
-In both workflows a new push to the same branch cancels the run still in progress, and they have read-only repository permissions.
+In both test workflows a new push to the same branch cancels the run still in progress, and they have read-only
+repository permissions (only the Pages job can deploy).
+
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes the latest reports of `main` (Playwright and k6
+smoke) to GitHub Pages: <https://olarcik.github.io/pw-autotests-parabank/>. It runs after either workflow finishes a
+push run on `main`; pull requests never publish, because the site is public. One-time setup: Settings → Pages → Build
+and deployment → Source: **GitHub Actions**.
 
 Optional configuration (Settings → Secrets and variables → Actions):
 

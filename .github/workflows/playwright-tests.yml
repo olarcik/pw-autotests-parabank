@@ -50,9 +50,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # Same command as locally: builds the test image, starts ParaBank, runs the suite, cleans up.
+      # The output is also saved to a log, where the job summary finds the Qase run link
+      # (shell: bash turns on pipefail, so the step still fails when the tests fail).
       - name: Run Playwright tests
-        run: npm run docker:test
+        shell: bash
+        run: npm run docker:test 2>&1 | tee "$RUNNER_TEMP/tests.log"
       - uses: actions/upload-artifact@v7
+        id: upload
         if: always()
         with:
           name: playwright-report
@@ -60,3 +64,49 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 30
+      # Counts per project from the JSON reporter, links to the artifact, Qase and (pushes to main) GitHub Pages.
+      - name: Job summary
+        if: always()
+        shell: bash
+        env:
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          results=test-results/results.json
+          {
+            echo "## Playwright tests"
+            echo
+            if [ -f "$results" ]; then
+              jq -r '
+                def count($tests; $status): [$tests[] | select(.status == $status)] | length;
+                def row($name; $tests):
+                  "| \($name) | \(count($tests; "expected")) | \(count($tests; "unexpected")) | \(count($tests; "flaky")) | \(count($tests; "skipped")) |";
+                [.. | objects | select(has("projectName") and has("status"))] as $tests
+                | "| Project | Passed | Failed | Flaky | Skipped |",
+                  "| --- | ---: | ---: | ---: | ---: |",
+                  ($tests | map(.projectName) | unique[] as $project
+                    | row($project; [$tests[] | select(.projectName == $project)])),
+                  row("**UI (browsers)**"; [$tests[] | select(.projectName != "api")]),
+                  row("**Total**"; $tests)
+              ' "$results"
+            else
+              echo "No test results: $results was not written (did the run start?)."
+            fi
+            echo
+            if [ -n "$ARTIFACT_URL" ]; then
+              echo "- Report and test results: [playwright-report artifact]($ARTIFACT_URL)"
+            fi
+            if [ "$QASE_MODE" = testops ]; then
+              link=$(sed 's/\x1b\[[0-9;]*m//g' "$RUNNER_TEMP/tests.log" 2>/dev/null \
+                | tr -d '\r' | grep -o 'Test run link: [^ ]*' | tail -n 1 | cut -d ' ' -f 4 || true)
+              if [ -n "$link" ]; then
+                echo "- Qase: [test run]($link)"
+              else
+                echo "- Qase: run link not found in the log, see [test runs](https://app.qase.io/run/$QASE_TESTOPS_PROJECT)"
+              fi
+            else
+              echo "- Qase: off"
+            fi
+            if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ]; then
+              echo "- GitHub Pages: [Playwright report](https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/playwright/) (published by the Publish Reports workflow)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

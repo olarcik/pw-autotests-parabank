@@ -16,6 +16,8 @@ export default defineConfig({
   reporter: [
     ['list'],
     ['html', { open: 'never' }],
+    /* Machine-readable results: the CI job summary counts passed/failed/flaky/skipped per project from this file */
+    ['json', { outputFile: 'test-results/results.json' }],
     /* Qase TestOps — enabled with QASE_MODE=testops. Other QASE_* variables (run title, plan ID, etc.) are read by the reporter directly. */
     [
       'playwright-qase-reporter',
