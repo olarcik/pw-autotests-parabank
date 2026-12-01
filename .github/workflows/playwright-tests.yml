@@ -97,7 +97,7 @@ jobs:
             fi
             if [ "$QASE_MODE" = testops ]; then
               link=$(sed 's/\x1b\[[0-9;]*m//g' "$RUNNER_TEMP/tests.log" 2>/dev/null \
-                | grep -o 'Test run link: [^ ]*' | tail -n 1 | cut -d ' ' -f 4)
+                | tr -d '\r' | grep -o 'Test run link: [^ ]*' | tail -n 1 | cut -d ' ' -f 4 || true)
               if [ -n "$link" ]; then
                 echo "- Qase: [test run]($link)"
               else
