@@ -37,6 +37,7 @@ jobs:
         run: mkdir -p performance/reports && chmod a+w performance/reports
       # Same npm scripts as locally (they need only npm, no node_modules): start ParaBank, run k6, clean up
       - name: Run k6 ${{ env.PROFILE }}
+        id: run
         run: |
           if [ "$PROFILE" = smoke ]; then
             npm run docker:perf
@@ -44,8 +45,26 @@ jobs:
             npm run "docker:perf:$PROFILE"
           fi
       - uses: actions/upload-artifact@v7
+        id: upload
         if: always()
         with:
           name: k6-report-${{ env.PROFILE }}
           path: performance/reports/
           retention-days: 30
+      # Profile, result of the k6 step (a threshold breach fails it) and the artifact link
+      - name: Job summary
+        if: always()
+        shell: bash
+        env:
+          OUTCOME: ${{ steps.run.outcome }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          {
+            echo "## k6 performance tests"
+            echo
+            echo "- Profile: \`$PROFILE\`"
+            echo "- Result: $OUTCOME"
+            if [ -n "$ARTIFACT_URL" ]; then
+              echo "- HTML report: [k6-report-$PROFILE artifact]($ARTIFACT_URL)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

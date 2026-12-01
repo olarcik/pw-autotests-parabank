@@ -143,7 +143,7 @@ and manually from the Actions tab, with two parallel jobs:
 [`.github/workflows/performance-tests.yml`](.github/workflows/performance-tests.yml) runs the k6 smoke
 (`npm run docker:perf`) on every pull request to `main`. Load, stress and spike run only manually: Actions tab →
 Performance Tests → Run workflow, choose `profile`. The HTML report is uploaded as the `k6-report-<profile>`
-artifact even when the run fails. This job is not required for merge: the known ParaBank registration flake can fail a
+artifact even when the run fails; the job summary shows the profile, the result and the artifact link. This job is not required for merge: the known ParaBank registration flake can fail a
 smoke run (k6 has no retries), so rerun it before treating a red result as a regression.
 
 In both workflows a new push to the same branch cancels the run still in progress, and they have read-only repository permissions.
