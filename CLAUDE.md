@@ -184,7 +184,7 @@ See [`docker-compose.yml`](docker-compose.yml), [`Dockerfile`](Dockerfile) and R
 GitHub Actions — `.github/workflows/playwright-tests.yml` runs on push/PR to `main` and manually, with two parallel jobs:
 
 - `checks`: `npm ci` → lint → typecheck → format:check.
-- `ui` (named “Tests”): `npm run docker:test` (same as locally; runs all projects, the `api` project included) → upload `playwright-report/` and `test-results/` as an artifact (always).
+- `ui` (named “Tests”): `npm run docker:test` (same as locally; runs all projects, the `api` project included; output also saved to `$RUNNER_TEMP/tests.log`) → upload `playwright-report/` and `test-results/` as the artifact `playwright-report` (always) → Job Summary (always): passed/failed/flaky/skipped per project, a UI subtotal and a total from `test-results/results.json` (the `json` reporter in `playwright.config.ts`, read with `jq`), the artifact link, and the Qase run link. The reporter does not expose the run ID outside its process, so the link is taken from its log line `Test run link: …`; if that line is missing, the summary links to the project's runs list; `Qase: off` when Qase is off.
 
 Qase mode in `ui`: `QASE_MODE=testops` only when repo variable `QASE_MODE` is `testops` **and** variable `QASE_TESTOPS_PROJECT` and secret `QASE_TESTOPS_API_TOKEN` are both set; otherwise `off`.
 
@@ -192,7 +192,7 @@ Qase mode in `ui`: `QASE_MODE=testops` only when repo variable `QASE_MODE` is `t
 
 ## Qase and Claude Code tooling
 
-- Reporter `playwright-qase-reporter` is configured in `playwright.config.ts`, alongside `list` and `html`. `QASE_MODE=report` writes a local JSON report to `build/qase-report/`.
+- Reporter `playwright-qase-reporter` is configured in `playwright.config.ts`, alongside `list`, `html` and `json` (`test-results/results.json`, for the CI job summary). `QASE_MODE=report` writes a local JSON report to `build/qase-report/`.
 - The reporter adds the Playwright project name as the result parameter `Project` (`chromium`, `firefox`, `webkit` or `api`).
 - Qase project `PB` suites: `E2E` (browser tests, `src/tests/e2e/`) and `API` (`src/tests/api/`), each with feature suites inside (e.g. `E2E / Registration`, `API / Registration`). The case field **Layer** matches: `e2e` or `api`, also set in `qase.fields({ layer })`. Suite per feature and layer, the same name on both layers, named after the app area (not how or where it runs), up to 4 words, up to 3 levels; each suite has a one-line description.
 - MCP servers are defined in `.mcp.json`:

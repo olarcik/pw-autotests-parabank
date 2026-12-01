@@ -136,7 +136,9 @@ and manually from the Actions tab, with two parallel jobs:
 
 - **Lint, type check and format check** — `npm ci`, `npm run lint`, `npm run typecheck`, `npm run format:check`.
 - **Tests** — `npm run docker:test`, the same command as locally (all projects, API tests included). The HTML report and
-  test results are uploaded as the `playwright-report` artifact even when tests fail.
+  test results are uploaded as the `playwright-report` artifact even when tests fail. The job summary shows
+  passed/failed/flaky/skipped per project (from `test-results/results.json`), the artifact link and the Qase run link
+  when Qase is on.
 
 [`.github/workflows/performance-tests.yml`](.github/workflows/performance-tests.yml) runs the k6 smoke
 (`npm run docker:perf`) on every pull request to `main`. Load, stress and spike run only manually: Actions tab →
