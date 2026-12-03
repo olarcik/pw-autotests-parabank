@@ -201,6 +201,7 @@ Qase mode in `ui`: `QASE_MODE=testops` only when repo variable `QASE_MODE` is `t
   - `qase` (`@qase/mcp-server`, reuses `QASE_TESTOPS_API_TOKEN` from `.env`) with the `qase-skill` skill (`.claude/skills/qase-skill/SKILL.md`) — manage cases, runs and defects.
   - `playwright` (`@playwright/mcp`, headed Chrome, output in `.playwright-mcp/`) with the `playwright-skill` skill (`.claude/skills/playwright-skill/SKILL.md`) — explore pages, build locators, debug. Finished work is always plain specs verified with `npx playwright test`.
 - Guardrails in `.claude/settings.json` (committed; personal overrides go to the git-ignored `.claude/settings.local.json`): checks, `docker:*`, `npx playwright test` and local git commands run without a prompt; `git push` and every Qase write tool ask first; reading `.env`, `.env.local`, `.env.*.local`, force push, `--no-verify` and `ENV=demo` test runs are denied. `.env.example` and `env/*.env` stay readable.
+- PreToolUse hooks in `.claude/hooks/` (bash + node, no jq; run in Git Bash on Windows and on Linux) block a call with exit code 2 and a message: `guard-bash.sh` (Bash and PowerShell tools) — the dangerous service methods of docs/parabank-api.md section 7, `ENV=demo` test runs, reading `.env` / `.env.local` / `.env.*.local`, force push, `--no-verify`; `guard-browser.sh` — Playwright MCP navigation outside `http://localhost:8080` and to `admin.htm`.
 
 ## Known issues
 
