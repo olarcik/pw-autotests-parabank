@@ -155,6 +155,7 @@ The ones in `.env.example` are `ENV` and the three `QASE_*` below; the others ar
 - Imports from another folder use the `@src/*` alias from `tsconfig.json` (`@src/common/data/setup`, `@src/pages/mainPage`); imports of a file in the same folder stay relative (`./schemas`). No `../` paths (k6 scripts in `performance/` excepted: no alias there, see [Performance tests (k6)](#performance-tests-k6)).
 - Naming: REST response bodies are `<Name>Response`, their schemas `<Name>ResponseSchema`. The type `Customer` in the customer domain is the test data of a customer (with credentials), not a REST response.
 - Keep files LF line endings (enforced by `.gitattributes` and Prettier).
+- Some of these rules are lint errors (`eslint.config.js`, messages name the rule): in `src/` no `../` imports and no `waitForTimeout`; in specs no `test`/`expect` from `@playwright/test` and no `new XPage(...)` / `new XService(...)`.
 
 ## Performance tests (k6)
 
