@@ -26,18 +26,31 @@ if has '(^|[^A-Za-z0-9_])ENV[[:space:]]*=[[:space:]]*["'"'"']?demo' && has '(pla
 fi
 
 # 3. Reading secret env files: .env, .env.local, .env.<name>.local (not .env.example or env/*.env).
-secret='(^|[[:space:]"'"'"'/\\<=:(])\.env(\.local|\.[A-Za-z0-9_-]+\.local)?($|[[:space:]"'"'"';|&)>])'
-reader='(^|[^A-Za-z0-9_-])(cat|less|more|head|tail|grep|egrep|fgrep|rg|awk|sed|cut|sort|nl|tac|bat|strings|xxd|od|base64|source|type|findstr|Get-Content|gc|Select-String|sls|node|python|python3)([^A-Za-z0-9_-]|$)'
-if has "$secret" && { has "$reader" || has '<[[:space:]]*["'"'"']?(\./)?\.env' || has '(^|[;&|][[:space:]]*)\.[[:space:]]+(\./)?\.env'; }; then
+#    Also: uploads (curl -d @.env), git (git diff -- .env), and cp/mv with .env as the source.
+#    Copying onto .env (cp .env.example .env) is allowed: it does not read the secrets.
+envname='\.env(\.local|\.[A-Za-z0-9_-]+\.local)?'
+secret='(^|[[:space:]"'"'"'/\\<=:(@])'"$envname"'($|[[:space:]"'"'"';|&)>])'
+reader='(^|[^A-Za-z0-9_-])(cat|less|more|head|tail|grep|egrep|fgrep|rg|awk|sed|cut|sort|nl|tac|bat|strings|xxd|od|base64|source|type|findstr|Get-Content|gc|Select-String|sls|node|python|python3|curl|wget|Invoke-WebRequest|iwr|Invoke-RestMethod|irm|git)([^A-Za-z0-9_-]|$)'
+copysrc='(^|[^A-Za-z0-9_-])(cp|mv|copy|move|cpi|Copy-Item|Move-Item)([[:space:]][^;&|]*)?[[:space:]"'"'"'/\\=]'"$envname"'["'"'"']?[[:space:]]+[^;&|[:space:]]'
+if has "$secret" && { has "$reader" || has "$copysrc" || has '<[[:space:]]*["'"'"']?(\./)?\.env' || has '(^|[;&|][[:space:]]*)\.[[:space:]]+(\./)?\.env'; }; then
   block "reading .env / .env.local / .env.*.local is not allowed (secrets). .env.example and env/*.env are fine."
 fi
 
 # 4. Second layer for the deny rules in settings.json (prefix rules miss e.g. "git -C . push --force").
-if has 'push([[:space:]]+[^;&|]*)?[[:space:]](--force|--force-with-lease|-f)([[:space:]=]|$)'; then
-  block "force push is not allowed."
+#    Within one "git ... push ..." segment: --force*, --mirror, --delete, short flags with f or d (-f, -fu, -d),
+#    and "+" (forced) or ":" (delete) refspecs.
+push='(^|[^A-Za-z0-9_-])git([[:space:]]+[^;&|]*)?[[:space:]]push([[:space:]]+[^;&|]*)?[[:space:]]'
+if has "${push}(--force[A-Za-z-]*|--mirror|--delete|-[A-Za-z]*[fd][A-Za-z]*)([[:space:]=]|$)" ||
+  has "${push}[\"']?[+:][^[:space:]]"; then
+  block "force push, mirror push and deleting remote branches are not allowed."
 fi
-if has '--no-verify'; then
-  block "--no-verify is not allowed: fix what the pre-commit hook reports (CLAUDE.md)."
+
+# 5. Skipping the pre-commit hook (CLAUDE.md: never bypass it).
+if has '--no-verify' ||
+  has '(^|[^A-Za-z0-9_-])git([[:space:]]+[^;&|]*)?[[:space:]]commit([[:space:]]+[^;&|]*)?[[:space:]]-[A-Za-z]*n[A-Za-z]*([[:space:]]|$)' ||
+  has '(^|[^A-Za-z0-9_])HUSKY[[:space:]]*=[[:space:]]*["'"'"']?0' ||
+  has 'core\.hooksPath'; then
+  block "skipping the pre-commit hook (--no-verify, commit -n, HUSKY=0, core.hooksPath) is not allowed: fix what it reports (CLAUDE.md)."
 fi
 
 exit 0
