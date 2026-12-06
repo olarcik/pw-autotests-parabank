@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run lint)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run format:check)",
+      "Bash(npm run docker:*)",
+      "Bash(npx playwright test:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "mcp__qase__qase_api",
+      "mcp__qase__qase_case_upsert",
+      "mcp__qase__qase_case_bulk_create",
+      "mcp__qase__qase_case_delete",
+      "mcp__qase__qase_suite_upsert",
+      "mcp__qase__qase_suite_delete",
+      "mcp__qase__qase_run_upsert",
+      "mcp__qase__qase_run_complete",
+      "mcp__qase__qase_run_delete",
+      "mcp__qase__qase_result_record",
+      "mcp__qase__qase_result_delete",
+      "mcp__qase__qase_ci_report",
+      "mcp__qase__qase_regression_run",
+      "mcp__qase__qase_defect_upsert",
+      "mcp__qase__qase_defect_delete",
+      "mcp__qase__qase_triage_defect",
+      "mcp__qase__qase_external_issue_link",
+      "mcp__qase__qase_attachment_upload",
+      "mcp__qase__qase_attachment_delete",
+      "mcp__qase__qase_plan_upsert",
+      "mcp__qase__qase_plan_delete",
+      "mcp__qase__qase_milestone_upsert",
+      "mcp__qase__qase_milestone_delete",
+      "mcp__qase__qase_environment_upsert",
+      "mcp__qase__qase_environment_delete",
+      "mcp__qase__qase_shared_step_upsert",
+      "mcp__qase__qase_shared_step_delete",
+      "mcp__qase__qase_custom_field_upsert",
+      "mcp__qase__qase_custom_field_delete",
+      "mcp__qase__qase_review_create",
+      "mcp__qase__qase_review_bulk_create",
+      "mcp__qase__qase_review_update",
+      "mcp__qase__qase_review_delete",
+      "mcp__qase__qase_project_create",
+      "mcp__qase__qase_project_delete"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.*.local)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(*--no-verify*)",
+      "Bash(ENV=demo npx playwright test*)",
+      "Bash(ENV=demo npm test*)",
+      "Bash(ENV=demo npm run test*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash.sh\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__playwright__browser_navigate|mcp__playwright__browser_tabs",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-browser.sh\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-check.sh\"",
+            "timeout": 180
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -155,6 +155,7 @@ The ones in `.env.example` are `ENV` and the three `QASE_*` below; the others ar
 - Imports from another folder use the `@src/*` alias from `tsconfig.json` (`@src/common/data/setup`, `@src/pages/mainPage`); imports of a file in the same folder stay relative (`./schemas`). No `../` paths (k6 scripts in `performance/` excepted: no alias there, see [Performance tests (k6)](#performance-tests-k6)).
 - Naming: REST response bodies are `<Name>Response`, their schemas `<Name>ResponseSchema`. The type `Customer` in the customer domain is the test data of a customer (with credentials), not a REST response.
 - Keep files LF line endings (enforced by `.gitattributes` and Prettier).
+- Some of these rules are lint errors (`eslint.config.js`, messages name the rule): in `src/` no `../` imports and no `waitForTimeout`; in specs no `test`/`expect` from `@playwright/test` and no `new XPage(...)` / `new XService(...)`.
 
 ## Performance tests (k6)
 
@@ -199,7 +200,10 @@ Qase mode in `ui`: `QASE_MODE=testops` only when repo variable `QASE_MODE` is `t
 - Qase project `PB` suites: `E2E` (browser tests, `src/tests/e2e/`) and `API` (`src/tests/api/`), each with feature suites inside (e.g. `E2E / Registration`, `API / Registration`). The case field **Layer** matches: `e2e` or `api`, also set in `qase.fields({ layer })`. Suite per feature and layer, the same name on both layers, named after the app area (not how or where it runs), up to 4 words, up to 3 levels; each suite has a one-line description.
 - MCP servers are defined in `.mcp.json`:
   - `qase` (`@qase/mcp-server`, reuses `QASE_TESTOPS_API_TOKEN` from `.env`) with the `qase-skill` skill (`.claude/skills/qase-skill/SKILL.md`) — manage cases, runs and defects.
-  - `playwright` (`@playwright/mcp`, headed Chrome, output in `.playwright-mcp/`) with the `playwright-skill` skill (`.claude/skills/playwright-skill/SKILL.md`) — explore pages, build locators, debug. Finished work is always plain specs verified with `npx playwright test`.
+  - `playwright` (`@playwright/mcp`, headed Chrome, output in `.playwright-mcp/`; requests only to `http://localhost:8080`, console errors only, screenshots saved to files but not sent to the model) with the `playwright-skill` skill (`.claude/skills/playwright-skill/SKILL.md`) — explore pages, build locators, debug. Finished work is always plain specs verified with `npx playwright test`.
+- Guardrails in `.claude/settings.json` (committed; personal overrides go to the git-ignored `.claude/settings.local.json`): checks, `docker:*`, `npx playwright test` and local git commands run without a prompt; `git push` and every Qase write tool ask first; reading `.env`, `.env.local`, `.env.*.local`, force push, `--no-verify` and `ENV=demo` test runs are denied. `.env.example` and `env/*.env` stay readable. `--allowed-origins` in `.mcp.json` is not a security boundary (its own `--help` says so): it is a safety net next to the `guard-browser.sh` hook.
+- PreToolUse hooks in `.claude/hooks/` (bash + node, no jq; run in Git Bash on Windows and on Linux) block a call with exit code 2 and a message: `guard-bash.sh` (Bash and PowerShell tools) — the dangerous service methods of docs/parabank-api.md section 7, `ENV=demo` test runs, reading `.env` / `.env.local` / `.env.*.local`, force push, `--no-verify`; `guard-browser.sh` — Playwright MCP navigation outside `http://localhost:8080` and to `admin.htm`.
+- Stop hook `.claude/hooks/stop-check.sh`: when the working tree has changed or new `.ts` files, it runs `npm run typecheck` and on failure returns the output (exit 2) so Claude fixes it before finishing; `stop_hook_active` prevents a loop.
 
 ## Known issues
 

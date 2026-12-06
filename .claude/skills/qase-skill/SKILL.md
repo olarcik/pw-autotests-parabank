@@ -5,13 +5,13 @@ description: Work with Qase TestOps test cases, suites, runs and defects through
 
 # Qase workflow
 
-Tools come from the `qase` MCP server (`mcp__qase__*`). If they're missing, check `QASE_TESTOPS_API_TOKEN` is set in `.env` and restart Claude Code (see "Setup" below) — don't fall back to raw HTTP calls.
+Tools come from the `qase` MCP server (`mcp__qase__*`). If they're missing, ask the user to check that `QASE_TESTOPS_API_TOKEN` is set in `.env` and to restart Claude Code (see "Setup" below). Never read `.env` yourself (it is denied), and don't fall back to raw HTTP calls.
 
 ## Project code
 
-Every tool needs `code` (the Qase project code). Read it from `QASE_TESTOPS_PROJECT` in `.env` with `grep '^QASE_TESTOPS_PROJECT=' .env` — read only that line, never print the rest of `.env`. If it's empty, ask the user once.
+The Qase project code is **`PB`**. Pass `code: "PB"` to every tool.
 
-On first use in a session call `qase_project_context` (`code`) to learn suites, custom fields, environments and users before creating anything.
+On first use in a session call `qase_project_context` (`code: "PB"`) to learn suites, custom fields, environments and users before creating anything.
 
 ## Rules
 
@@ -31,7 +31,7 @@ On first use in a session call `qase_project_context` (`code`) to learn suites, 
 ## Create cases for specs without IDs
 
 1. Find tests with no `qase.id(` call under `src/tests/`.
-2. For each scenario, propose one case (not one per row of a parameterized test): title = test title without the `: <row>` suffix, steps = its `test.step` titles with expected results, `automation` = automated. Use cases 8, 13, 14 and 21 as the model for format: API steps carry the request (method, path, inputs) in the step data; the description of a parameterized case starts with "For each step: …" and it has one step per row.
+2. For each scenario, propose one case (not one per row of a parameterized test) in the format of the [case draft template](#case-draft-template): title = test title without the `: <row>` suffix, steps = its `test.step` titles with expected results, `automation` = automated. As a model, open `src/tests/e2e/register.spec.ts`, take the `qase.id(...)` of its parameterized required-field test and read that case with `qase_get`. API steps carry the request (method, path, inputs) in the step data; the description of a parameterized case starts with "For each step: …" and it has one step per row.
 3. Suite: `API / <Feature>` or `E2E / <Feature>`, named by the suite rule in `CLAUDE.md` (ask if none fits); a new suite gets a one-line description.
 4. After confirmation create with `qase_case_upsert` (one) or `qase_case_bulk_create` (many), then insert `qase.id(<new id>);` as the first line of each test; the rows of a parameterized test share the id and send their row with `qase.parameters({ <Name>: <row name> })`.
 
@@ -44,6 +44,33 @@ Collect every `qase.id(...)` in `src/tests/`, check they exist with `qql_search`
 - Results are uploaded by the Playwright reporter (`QASE_MODE=testops`), not by this skill — don't record results manually with `qase_result_record` / `qase_ci_report` unless the user asks.
 - "What failed in the last run?" → `qql_search` for the latest runs/results, summarise failures with case IDs and the matching spec files.
 - Filing a bug from a failure → `qase_triage_defect` with title, actual result (error + failing step) and severity; confirm first.
+
+## Case draft template
+
+Show this to the user before any create/update:
+
+```markdown
+**Title:** <what is checked, no row suffix>
+**Suite:** E2E / <Feature> | API / <Feature>
+**Layer:** e2e | api **Severity:** <…> **Priority:** <…> **Automation:** automated
+**Preconditions:** <e.g. a registered customer (registeredCustomer fixture)>
+**Description:** <one line; parameterized: "For each step: …">
+
+| #   | Action            | Data                                 | Expected result |
+| --- | ----------------- | ------------------------------------ | --------------- |
+| 1   | <test.step title> | <inputs; API: METHOD /path + params> | <what is seen>  |
+```
+
+## Gotchas
+
+- `qase.id(<n>)` must equal the case ID in Qase and be the first line of the test body; the `qase(id, 'title')` wrapper fails the `playwright/valid-title` lint rule.
+- Rows of a parameterized test share one `qase.id` and differ only by `qase.parameters()` — that is not a duplicate.
+- The reporter adds the result parameter `Project` (`chromium`, `firefox`, `webkit`, `api`) itself; don't add it to cases.
+- The **Layer** field is only `e2e` or `api`; k6 scripts are never linked to Qase.
+- Read `qase_tool_help` before the first call of a tool; enum fields (severity, priority, automation) accept a label or the project's numeric ID.
+- Deletes and run completion cannot be undone; every write tool asks for permission (`.claude/settings.json`) — still show the change first.
+- The MCP server reads the token from `.env` only at start: after the user changes `.env`, Claude Code must be restarted.
+- Prefer batch calls: one `qql_search` over many `qase_get`, one `qase_case_bulk_create` over many `qase_case_upsert`.
 
 ## Setup (for the user)
 

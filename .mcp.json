@@ -14,7 +14,10 @@
         "node_modules/@playwright/mcp/cli.js",
         "--browser=chrome",
         "--isolated",
-        "--output-dir=.playwright-mcp"
+        "--output-dir=.playwright-mcp",
+        "--allowed-origins=http://localhost:8080",
+        "--console-level=error",
+        "--image-responses=omit"
       ]
     }
   }
