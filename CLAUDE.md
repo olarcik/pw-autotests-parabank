@@ -205,6 +205,10 @@ Qase mode in `ui`: `QASE_MODE=testops` only when repo variable `QASE_MODE` is `t
 - PreToolUse hooks in `.claude/hooks/` (bash + node, no jq; run in Git Bash on Windows and on Linux) block a call with exit code 2 and a message: `guard-bash.sh` (Bash and PowerShell tools) — the dangerous service methods of docs/parabank-api.md section 7, `ENV=demo` test runs, reading `.env` / `.env.local` / `.env.*.local`, force push, `--no-verify`; `guard-browser.sh` — Playwright MCP navigation outside `http://localhost:8080` and to `admin.htm`.
 - Stop hook `.claude/hooks/stop-check.sh`: when the working tree has changed or new `.ts` files, it runs `npm run typecheck` and on failure returns the output (exit 2) so Claude fixes it before finishing; `stop_hook_active` prevents a loop.
 
+## Harness
+
+Knowledge base and subagents for AI agents: see [`harness/README.md`](harness/README.md). It maps the code, the app and the API; this file stays the main source of rules.
+
 ## Known issues
 
 - ParaBank sometimes (about 0.3–1.3% of successful registrations) falsely answers "This username already exists." and creates no customer. The cause is on the server side: it is not only a race between tests (it also reproduces with one worker), but it seems more frequent when registrations run in parallel; it is not a browser POST retry (Chromium net log shows a single POST). Reproduces in chromium and firefox, and also with the earlier direct-`goto` navigation. Under heavy parallel load it is more frequent than that: up to about 1 in 10 registrations in some parallel runs.

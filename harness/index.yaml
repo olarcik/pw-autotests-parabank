@@ -1,0 +1,64 @@
+# Catalog of the harness and the files agents rely on.
+# agents: which subagents (.claude/agents/<name>.md) read the file directly; "all" means every agent.
+# [] means no agent reads it directly (for people, or applied automatically).
+files:
+  - path: CLAUDE.md
+    purpose: Main source of rules (conventions, layers, data, Qase, known issues)
+    agents: [all]
+  - path: harness/README.md
+    purpose: Entry point of the harness, file list, how to start an agent
+    agents: []
+  - path: harness/operations.md
+    purpose: Workflow (branches, commits, checks, Qase order) and forbidden actions
+    agents: [test-planner, test-reviewer]
+  - path: harness/tools/README.md
+    purpose: npm scripts, Docker, Qase MCP, Playwright MCP, k6
+    agents: []
+  - path: harness/memory/project-map.md
+    purpose: Map of src/ and where to put new pages, services, data, specs
+    agents: [test-planner, test-reviewer]
+  - path: harness/memory/application-map.md
+    purpose: ParaBank UI pages, key elements, texts, which are covered by tests
+    agents: [test-planner, exploratory-qa]
+  - path: harness/memory/api-map.md
+    purpose: REST endpoints with params, results and coverage
+    agents: [test-planner, test-reviewer, exploratory-qa]
+  - path: harness/memory/known-flakes.md
+    purpose: False failures of the ParaBank server and the rule for treating them
+    agents: [all]
+  - path: harness/memory/test-cases/README.md
+    purpose: Qase CSV exports (<layer>-<suite>.csv), read-only for agents
+    agents: [test-planner]
+  - path: harness/sessions/README.md
+    purpose: Naming and template of exploratory reports (reports are git-ignored)
+    agents: [exploratory-qa]
+  - path: docs/parabank-api.md
+    purpose: Detailed API reference (real behaviour, dangerous methods in section 7, UI notes in section 9)
+    agents: [test-planner]
+  - path: docs/parabank-openapi.yaml
+    purpose: Verbatim copy of the ParaBank OpenAPI spec
+    agents: []
+
+skills:
+  - path: .claude/skills/playwright-skill/SKILL.md
+    purpose: Explore pages, build page objects and specs, debug UI tests via Playwright MCP
+    agents: [exploratory-qa]
+  - path: .claude/skills/qase-skill/SKILL.md
+    purpose: Qase cases, suites, runs, defects; links specs via qase.id()
+    agents: []
+
+agents:
+  - path: .claude/agents/test-planner.md
+    purpose: Plans tests for a feature; writes no code
+  - path: .claude/agents/test-reviewer.md
+    purpose: Reviews a diff against CLAUDE.md; does not edit files
+  - path: .claude/agents/exploratory-qa.md
+    purpose: Explores a page in the local app; writes a report to harness/sessions/
+
+config:
+  - path: .mcp.json
+    purpose: MCP servers qase and playwright (localhost:8080 only)
+    agents: [exploratory-qa]
+  - path: .claude/settings.json
+    purpose: Permissions and hooks (guard-bash, guard-browser, stop-check)
+    agents: []

@@ -13,3 +13,5 @@ node_modules/
 .claude/settings.local.json
 /performance/reports/*
 !/performance/reports/.gitkeep
+/harness/sessions/*
+!/harness/sessions/README.md
