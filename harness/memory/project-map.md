@@ -29,7 +29,8 @@ src/
 │   │                           # getCustomer, updateCustomer
 │   └── accountService.ts       # getAccounts, getAccount
 ├── pages/
-│   ├── mainPage.ts             # header, login form, login error, left panel of a logged-in customer
+│   ├── mainPage.ts             # header, login form, login error (before login)
+│   ├── accountServicesPanel.ts # left panel after login: welcome, Account Services links, Log Out
 │   ├── registerPage.ts         # Register form, validation, success
 │   ├── accountsOverviewPage.ts # Accounts Overview table
 │   └── updateProfilePage.ts    # Update Contact Info form
@@ -45,16 +46,16 @@ src/
 
 ## Where new things go
 
-| New thing                       | File                                                              | Also                                               |
-| ------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------- |
-| REST path                       | `src/common/api/endpoints.ts`                                     | Check it is not forbidden (operations.md)          |
-| Service (one ParaBank resource) | `src/services/<resource>Service.ts`, class `<Resource>Service`    | Add to `servicesMap` in `src/fixtures/base.ts`     |
-| Page object                     | `src/pages/<feature>Page.ts`, class `<Feature>Page`               | Add to `pagesMap` in `src/fixtures/base.ts`        |
-| Response schema                 | `src/common/domains/<domain>/schemas.ts` (`<Name>ResponseSchema`) | Type in `interfaces.ts` via `z.infer`              |
-| Domain type, row type           | `src/common/domains/<domain>/interfaces.ts`                       |                                                    |
-| Generated data, parameter rows  | `src/common/domains/<domain>/data.ts`                             |                                                    |
-| Static texts, titles, URLs      | `src/common/data/testData.ts`                                     | Grouped and commented                              |
-| Fixture with logic              | `src/fixtures/<group>Fixtures.ts`                                 | Connect in `base.ts`, type in `ApiFixtures`        |
-| API spec                        | `src/tests/api/<feature>.spec.ts`                                 | Service fixtures only                              |
-| E2E spec                        | `src/tests/e2e/<feature>.spec.ts`                                 | Page-object fixtures, start with `mainPage.open()` |
-| Env variable                    | every `env/<ENV>.env` or `.env.example`, then `setup.ts`          | Compose and CI if Docker tests need it             |
+| New thing                       | File                                                                                                   | Also                                               |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| REST path                       | `src/common/api/endpoints.ts`                                                                          | Check it is not forbidden (operations.md)          |
+| Service (one ParaBank resource) | `src/services/<resource>Service.ts`, class `<Resource>Service`                                         | Add to `servicesMap` in `src/fixtures/base.ts`     |
+| Page object                     | `src/pages/<feature>Page.ts`, class `<Feature>Page`; shared part `<name>Panel.ts`, class `<Name>Panel` | Add to `pagesMap` in `src/fixtures/base.ts`        |
+| Response schema                 | `src/common/domains/<domain>/schemas.ts` (`<Name>ResponseSchema`)                                      | Type in `interfaces.ts` via `z.infer`              |
+| Domain type, row type           | `src/common/domains/<domain>/interfaces.ts`                                                            |                                                    |
+| Generated data, parameter rows  | `src/common/domains/<domain>/data.ts`                                                                  |                                                    |
+| Static texts, titles, URLs      | `src/common/data/testData.ts`                                                                          | Grouped and commented                              |
+| Fixture with logic              | `src/fixtures/<group>Fixtures.ts`                                                                      | Connect in `base.ts`, type in `ApiFixtures`        |
+| API spec                        | `src/tests/api/<feature>.spec.ts`                                                                      | Service fixtures only                              |
+| E2E spec                        | `src/tests/e2e/<feature>.spec.ts`                                                                      | Page-object fixtures, start with `mainPage.open()` |
+| Env variable                    | every `env/<ENV>.env` or `.env.example`, then `setup.ts`                                               | Compose and CI if Docker tests need it             |

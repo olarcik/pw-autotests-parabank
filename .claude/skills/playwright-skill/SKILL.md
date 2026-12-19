@@ -24,7 +24,7 @@ Not for the k6 scripts in `performance/k6/`: they use neither the browser nor Pl
 1. Navigate to the page and take a snapshot.
 2. Pick locators in this order: `getByRole` (+ `name`, `exact: true`), `getByLabel`, `getByText`, `getByTestId`. CSS/XPath only if nothing else exists — say why. If labels are not linked to inputs, `getByLabel` finds nothing: use input ids and say why in a comment (see “Page objects” in `CLAUDE.md`).
 3. **Check uniqueness.** ParaBank repeats links in header and footer (e.g. "About Us"). If a role+name appears more than once in the snapshot, scope it to its container (`page.locator('#headerPanel').getByRole(...)`) instead of using `.first()`.
-4. Write `src/pages/<feature>Page.ts`: standalone class (no base class), `readonly page` and `readonly` locators set in the constructor, action methods (`login(customer)`, `openAccount(type)`), no assertions. If the page fills a form by a request after load, add an `expectFormValues(...)` method; tests wait for it before changing fields.
+4. Write `src/pages/<feature>Page.ts` (a part shared by several pages: `<name>Panel.ts`, class `<Name>Panel`): standalone class (no base class), `readonly page` and `readonly` locators set in the constructor, action methods (`login(customer)`, `openAccount(type)`), no assertions. If the page fills a form by a request after load, add an `expectFormValues(...)` method; tests wait for it before changing fields. Left-panel locators (welcome text, Account Services links, Log Out) go to `accountServicesPanel.ts`, not into the page being built.
 5. Add it to `pagesMap` in `src/fixtures/base.ts`.
 
 ## Write a spec from a scenario
