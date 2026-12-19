@@ -12,6 +12,7 @@ test.describe('Customer profile', () => {
   test('Contact info can be updated', async ({
     page,
     mainPage,
+    accountServicesPanel,
     accountsOverviewPage,
     updateProfilePage,
     registeredCustomer,
@@ -28,7 +29,7 @@ test.describe('Customer profile', () => {
     });
 
     await test.step('Open "Update Contact Info"', async () => {
-      await mainPage.openUpdateContactInfo();
+      await accountServicesPanel.openUpdateContactInfo();
       await expect(page).toHaveTitle(PAGE_TITLES.updateProfile);
       await expect(updateProfilePage.heading).toBeVisible();
       await updateProfilePage.expectFormValues(registeredCustomer.data);
@@ -43,7 +44,7 @@ test.describe('Customer profile', () => {
     });
 
     await test.step('Open "Update Contact Info" again', async () => {
-      await mainPage.openUpdateContactInfo();
+      await accountServicesPanel.openUpdateContactInfo();
       await expect(updateProfilePage.heading).toBeVisible();
       await updateProfilePage.expectFormValues(newData);
     });
@@ -52,6 +53,7 @@ test.describe('Customer profile', () => {
   test('Empty required fields show errors', async ({
     page,
     mainPage,
+    accountServicesPanel,
     accountsOverviewPage,
     updateProfilePage,
     registeredCustomer,
@@ -66,7 +68,7 @@ test.describe('Customer profile', () => {
     });
 
     await test.step('Open "Update Contact Info"', async () => {
-      await mainPage.openUpdateContactInfo();
+      await accountServicesPanel.openUpdateContactInfo();
       await expect(updateProfilePage.heading).toBeVisible();
       await updateProfilePage.expectFormValues(registeredCustomer.data);
     });
@@ -85,7 +87,7 @@ test.describe('Customer profile', () => {
     });
 
     await test.step('Open "Update Contact Info" again: the data is unchanged', async () => {
-      await mainPage.openUpdateContactInfo();
+      await accountServicesPanel.openUpdateContactInfo();
       await expect(updateProfilePage.heading).toBeVisible();
       await updateProfilePage.expectFormValues(registeredCustomer.data);
     });

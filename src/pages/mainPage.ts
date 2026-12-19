@@ -17,12 +17,6 @@ export class MainPage {
   readonly loginButton: Locator;
   readonly errorHeading: Locator;
   readonly errorMessage: Locator;
-  readonly customerWelcome: Locator;
-  readonly accountServicesHeading: Locator;
-  readonly accountServicesLinks: Locator;
-  readonly accountsOverviewLink: Locator;
-  readonly updateContactInfoLink: Locator;
-  readonly logOutLink: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -42,20 +36,6 @@ export class MainPage {
     this.errorHeading = page.getByRole('heading', { name: 'Error!', exact: true });
     // The message is a plain <p class="error"> with no role and a varying text, so CSS is the only hook
     this.errorMessage = page.locator('#rightPanel p.error');
-    // Left panel of a logged-in customer: "Welcome <First> <Last>" and the Account Services menu.
-    // It is on every page after login; tests reach it through MainPage (CLAUDE.md, Page objects)
-    this.customerWelcome = page.locator('#leftPanel').getByText(/^Welcome /);
-    this.accountServicesHeading = page.getByRole('heading', {
-      name: 'Account Services',
-      exact: true,
-    });
-    this.accountServicesLinks = page.locator('#leftPanel').getByRole('link');
-    this.accountsOverviewLink = page.getByRole('link', { name: 'Accounts Overview', exact: true });
-    this.updateContactInfoLink = page.getByRole('link', {
-      name: 'Update Contact Info',
-      exact: true,
-    });
-    this.logOutLink = page.getByRole('link', { name: 'Log Out', exact: true });
   }
 
   async open() {
@@ -64,18 +44,6 @@ export class MainPage {
 
   async openRegisterPage() {
     await this.registerLink.click();
-  }
-
-  async openAccountsOverview() {
-    await this.accountsOverviewLink.click();
-  }
-
-  async openUpdateContactInfo() {
-    await this.updateContactInfoLink.click();
-  }
-
-  async logout() {
-    await this.logOutLink.click();
   }
 
   async fillLoginForm(customer: Customer) {

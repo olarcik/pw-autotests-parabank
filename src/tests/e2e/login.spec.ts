@@ -52,6 +52,7 @@ test.describe('Login', () => {
   test('Successful login with valid credentials', async ({
     page,
     mainPage,
+    accountServicesPanel,
     accountsOverviewPage,
     registeredCustomer,
   }) => {
@@ -66,11 +67,11 @@ test.describe('Login', () => {
     });
 
     await test.step('Check the left panel', async () => {
-      await expect(mainPage.customerWelcome).toHaveText(
+      await expect(accountServicesPanel.customerWelcome).toHaveText(
         `Welcome ${customer.firstName} ${customer.lastName}`,
       );
-      await expect(mainPage.accountServicesHeading).toBeVisible();
-      await expect(mainPage.accountServicesLinks).toHaveText(ACCOUNT_SERVICES);
+      await expect(accountServicesPanel.accountServicesHeading).toBeVisible();
+      await expect(accountServicesPanel.accountServicesLinks).toHaveText(ACCOUNT_SERVICES);
       await expect(mainPage.loginHeading).toBeHidden();
       await expect(mainPage.loginUsernameInput).toBeHidden();
     });
@@ -79,6 +80,7 @@ test.describe('Login', () => {
   test('Enter key submits the login form', async ({
     page,
     mainPage,
+    accountServicesPanel,
     accountsOverviewPage,
     registeredCustomer,
   }) => {
@@ -96,7 +98,7 @@ test.describe('Login', () => {
       await mainPage.submitLoginByEnter();
       await expect(page).toHaveTitle(PAGE_TITLES.accountsOverview);
       await expect(accountsOverviewPage.accountsOverviewHeading).toBeVisible();
-      await expect(mainPage.customerWelcome).toHaveText(
+      await expect(accountServicesPanel.customerWelcome).toHaveText(
         `Welcome ${customer.firstName} ${customer.lastName}`,
       );
     });
@@ -121,7 +123,12 @@ test.describe('Login', () => {
     });
   }
 
-  test('Wrong password shows error', async ({ page, mainPage, registeredCustomer }) => {
+  test('Wrong password shows error', async ({
+    page,
+    mainPage,
+    accountServicesPanel,
+    registeredCustomer,
+  }) => {
     qase.id(20);
     qase.fields({ severity: 'major', priority: 'high', layer: 'e2e' });
     const customer = { ...registeredCustomer.data, password: generateCustomer().password };
@@ -136,7 +143,7 @@ test.describe('Login', () => {
     await test.step('Check that the customer is not logged in', async () => {
       await expect(mainPage.loginHeading).toBeVisible();
       await expect(mainPage.loginButton).toBeVisible();
-      await expect(mainPage.customerWelcome).toBeHidden();
+      await expect(accountServicesPanel.customerWelcome).toBeHidden();
     });
   });
 });
