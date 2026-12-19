@@ -46,7 +46,7 @@ src/
 │   │   └── external-service/  # external services (placeholder, kept with .gitkeep)
 │   └── domains/<domain>/   # only data about objects: interfaces.ts, data.ts, schemas.ts
 ├── services/           # Service Objects, one file per ParaBank resource: <resource>Service.ts
-├── pages/              # <feature>Page.ts: mainPage (header, login, left panel), registerPage, accountsOverviewPage, updateProfilePage
+├── pages/              # <feature>Page.ts: mainPage (header, login form, login error), registerPage, accountsOverviewPage, updateProfilePage; <name>Panel.ts: accountServicesPanel (left panel after login)
 ├── fixtures/
 │   ├── base.ts         # pagesMap, servicesMap: page-object and service fixtures generated from them; connects the fixtures below; exports `test`
 │   ├── apiFixture.ts   # `api` fixture: RequestHandler on `request`, attaches the exchange log of failed tests
@@ -109,14 +109,14 @@ LICENSE                 # MIT
 
 ### Page objects
 
-- One class per page/feature: `src/pages/<feature>Page.ts`, class name `<Feature>Page`.
+- One class per page/feature: `src/pages/<feature>Page.ts`, class name `<Feature>Page`. A part shared by several pages is a component class `src/pages/<name>Panel.ts`, class name `<Name>Panel` (no base class, same rules, also registered in `pagesMap`).
 - Standalone classes (no base class): take `page: Page` in the constructor and declare `page` and locators as `readonly` fields initialised there.
 - Follow the structure template strictly — don't add folders, base classes, or helpers that aren't in it.
 - Prefer user-facing locators: `getByRole`, `getByLabel`, `getByText`, `getByTestId`. Avoid CSS/XPath unless there is no alternative.
 - When form labels are not linked to their inputs (Update Profile, Customer Lookup), `getByLabel` finds nothing: locate the inputs by id and say why in a comment in the page object.
 - Page objects expose actions (`login(customer)`, `openAccount(type)`). Assertions belong in tests; the only exception is a composite `expect…` method that checks the state of one page (e.g. `RegisterPage.expectFormValues(customer)`). Single checks stay in tests.
 - If a form is filled by a request after the page loads (e.g. Update Contact Info), the test first waits for the prefilled values (`expectFormValues`), then changes fields.
-- The left panel of a logged-in customer (welcome text, Account Services menu, Log Out) is on every page after login. It stays in `MainPage`; don't create a separate class or repeat it in other page objects.
+- `MainPage` holds only what is visible before login: header links, login form, Register and Forgot login info links, login error page. The left panel of a logged-in customer (welcome text, Account Services menu and its links, Log Out) is on every page after login: it is the shared component `AccountServicesPanel` (`src/pages/accountServicesPanel.ts`), used through the fixture `accountServicesPanel`; other page objects never repeat its locators. New menu links are added to it when a page for them is tested.
 - Register every new page object by adding it to `pagesMap` in `src/fixtures/base.ts` — fixtures and their types are generated from it.
 
 ### Data & configuration

@@ -28,14 +28,15 @@ changes.
   page-object fixtures; E2E starts on the Home page (`mainPage.open()`) and navigates as a user.
 - **Imports:** `test`/`expect`/`qase` from `@src/tests/baseTest`; `@src/*` alias, no `../`; no barrel files.
 - **Page objects:** standalone class, `readonly` locators, user-facing locators first, CSS/id only with a
-  comment why; no assertions except a composite `expect…` method; registered in `pagesMap`.
+  comment why; no assertions except a composite `expect…` method; registered in `pagesMap`; left-panel locators exist only in
+  `AccountServicesPanel`, and `MainPage` has no post-login members.
 - **Services:** one method = one request, raw `APIResponse`, no `expect`, parsing or retries; registered in
   `servicesMap`.
 - **No hidden retries:** no loops or re-submits, no `waitForTimeout`, no `workers: 1`, web-first assertions.
 - **Qase:** `qase.id(<n>)` is the first line of the test body; parameterized rows share the id and send
   `qase.parameters()`; no `qase(id, 'title')` wrapper. A new spec without `qase.id()` is fine before the
   separate Qase commit (`harness/operations.md`).
-- **Naming:** `<feature>.spec.ts` camelCase, `<Feature>Page`, `<Resource>Service`,
+- **Naming:** `<feature>.spec.ts` camelCase, `<Feature>Page`, shared component `<Name>Panel`, `<Resource>Service`,
   `<Name>Response` / `<Name>ResponseSchema`, step names describe meaning, not endpoints.
 - **API checks:** `toMatchSchema` before value checks; amounts as numbers.
 - **Safety:** no forbidden endpoints, no Admin page, no mutation of `john` or of foreign ids, no

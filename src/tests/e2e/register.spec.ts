@@ -89,7 +89,12 @@ test.describe('Registration', () => {
     });
   });
 
-  test('Successful registration with valid data', async ({ page, mainPage, registerPage }) => {
+  test('Successful registration with valid data', async ({
+    page,
+    mainPage,
+    accountServicesPanel,
+    registerPage,
+  }) => {
     qase.id(4);
     qase.fields({ severity: 'critical', priority: 'high', layer: 'e2e' });
     const customer = generateCustomer();
@@ -114,17 +119,18 @@ test.describe('Registration', () => {
     });
 
     await test.step('Check the left panel', async () => {
-      await expect(mainPage.customerWelcome).toHaveText(
+      await expect(accountServicesPanel.customerWelcome).toHaveText(
         `Welcome ${customer.firstName} ${customer.lastName}`,
       );
-      await expect(mainPage.accountServicesHeading).toBeVisible();
-      await expect(mainPage.accountServicesLinks).toHaveText(ACCOUNT_SERVICES);
+      await expect(accountServicesPanel.accountServicesHeading).toBeVisible();
+      await expect(accountServicesPanel.accountServicesLinks).toHaveText(ACCOUNT_SERVICES);
     });
   });
 
   test('Registered user can log in', async ({
     page,
     mainPage,
+    accountServicesPanel,
     registerPage,
     accountsOverviewPage,
   }) => {
@@ -141,7 +147,7 @@ test.describe('Registration', () => {
     });
 
     await test.step('Click "Log Out"', async () => {
-      await mainPage.logout();
+      await accountServicesPanel.logout();
       await expect(page).toHaveTitle(PAGE_TITLES.home);
       await expect(mainPage.loginHeading).toBeVisible();
       await expect(mainPage.loginButton).toBeVisible();
@@ -151,7 +157,7 @@ test.describe('Registration', () => {
       await mainPage.login(customer);
       await expect(page).toHaveTitle(PAGE_TITLES.accountsOverview);
       await expect(accountsOverviewPage.accountsOverviewHeading).toBeVisible();
-      await expect(mainPage.customerWelcome).toHaveText(
+      await expect(accountServicesPanel.customerWelcome).toHaveText(
         `Welcome ${customer.firstName} ${customer.lastName}`,
       );
     });
@@ -160,6 +166,7 @@ test.describe('Registration', () => {
   test('New customer gets a default account', async ({
     page,
     mainPage,
+    accountServicesPanel,
     registerPage,
     accountsOverviewPage,
   }) => {
@@ -176,7 +183,7 @@ test.describe('Registration', () => {
     });
 
     await test.step('Open "Accounts Overview"', async () => {
-      await mainPage.openAccountsOverview();
+      await accountServicesPanel.openAccountsOverview();
       await expect(page).toHaveTitle(PAGE_TITLES.accountsOverview);
       await expect(accountsOverviewPage.accountRows).toHaveCount(1);
     });

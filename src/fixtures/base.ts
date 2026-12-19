@@ -1,5 +1,6 @@
 import { test, Page } from '@playwright/test';
 import { RequestHandler } from '@src/common/api/requestHandler';
+import { AccountServicesPanel } from '@src/pages/accountServicesPanel';
 import { AccountsOverviewPage } from '@src/pages/accountsOverviewPage';
 import { MainPage } from '@src/pages/mainPage';
 import { RegisterPage } from '@src/pages/registerPage';
@@ -11,6 +12,7 @@ import { RegisteredCustomer, registeredCustomerFixture } from './customerFixture
 
 const pagesMap = {
   mainPage: MainPage,
+  accountServicesPanel: AccountServicesPanel,
   registerPage: RegisterPage,
   accountsOverviewPage: AccountsOverviewPage,
   updateProfilePage: UpdateProfilePage,

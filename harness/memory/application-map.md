@@ -7,27 +7,29 @@ Pages of the local app (`http://localhost:8080/parabank`). Titles and texts are 
 
 ## Covered by tests
 
-### Home with login (`URLS.app`) — `MainPage`
+### Home with login (`URLS.app`) — `MainPage` (before login)
 
 - Title `ParaBank | Welcome | Online Banking`.
 - Header links: About Us, Services, Products, Locations, Admin Page.
 - Customer Login: heading "Customer Login", Username and Password inputs (labels not linked, located by
   `#loginPanel input[name=...]`), button "Log In", links "Register" (`register.htm`) and
   "Forgot login info?" (`lookup.htm`). On the first visit links get `;jsessionid=...`.
-- Specs: `e2e/login.spec.ts`, start of every E2E test.
+- Page object `src/pages/mainPage.ts`. Specs: `e2e/login.spec.ts`, start of every E2E test.
 
-### Login error (`login.htm`) — `MainPage`
+### Login error (`login.htm`) — `MainPage` (before login)
 
 - Title `ParaBank | Error`, heading "Error!", message in `#rightPanel p.error`:
   - empty username or password: "Please enter a username and password."
   - wrong credentials: "The username and password could not be verified."
-- Specs: `e2e/login.spec.ts`.
+- Page object `src/pages/mainPage.ts`. Specs: `e2e/login.spec.ts`.
 
-### Left panel of a logged-in customer — `MainPage`
+### Left panel of a logged-in customer — `AccountServicesPanel`
 
 - "Welcome <First> <Last>", heading "Account Services", links: Open New Account, Accounts Overview,
   Transfer Funds, Bill Pay, Find Transactions, Update Contact Info, Request Loan, Log Out.
 - On every page after login. The welcome text keeps the old name after a profile update until the next login.
+- Page object `src/pages/accountServicesPanel.ts` (fixture `accountServicesPanel`). Specs: `e2e/login.spec.ts`,
+  `e2e/register.spec.ts`, `e2e/customerProfile.spec.ts`.
 
 ### Register (`register.htm`) — `RegisterPage`
 
